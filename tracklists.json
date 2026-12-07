@@ -30901,5 +30901,162 @@
     "title": "NY to LA"
    }
   ]
+ },
+ "https://www.youtube.com/watch?v=UPujrUtPddI": {
+  "title": "Âme DJ - Live from Circoloco DC-10 Ibiza (05.10.2026 Terrace)",
+  "ordered": true,
+  "source": "https://www.1001tracklists.com/tracklist/1ntbg2st/ame-circoloco-terrace-dc10-ibiza-spain-2026-10-05.html",
+  "sources": [
+   {
+    "name": "1001tracklists",
+    "url": "https://www.1001tracklists.com/tracklist/1ntbg2st/ame-circoloco-terrace-dc10-ibiza-spain-2026-10-05.html"
+   },
+   {
+    "name": "whatstheid",
+    "url": "https://whatstheid.com/mix/youtube/UPujrUtPddI/ame-dj-live-from-circoloco-dc-10-ibiza-05102026-terrace"
+   },
+   {
+    "name": "trackid.net",
+    "url": "https://trackid.net/audiostreams/ame-dj-live-from-circoloco-dc10-ibiza-05102026-terrace"
+   },
+   {
+    "name": "Comentarios YouTube",
+    "url": "https://www.youtube.com/watch?v=UPujrUtPddI"
+   }
+  ],
+  "tracks": [
+   {
+    "t": 0,
+    "artist": "Skatman",
+    "title": "ID"
+   },
+   {
+    "t": 238000,
+    "artist": "Ivory",
+    "title": "ID"
+   },
+   {
+    "t": 491000,
+    "artist": "Modelers",
+    "title": "Sophoc8",
+    "info": "Confirmado en comentarios de YouTube (\"sped up a bit\") y por trackid/whatstheid"
+   },
+   {
+    "t": 733000,
+    "artist": "Whitesquare",
+    "title": "ID",
+    "alerta": "whatstheid (audio, 12:44) dice Savvas - Glimpse of the Past"
+   },
+   {
+    "t": 957000,
+    "artist": "ID",
+    "title": "ID"
+   },
+   {
+    "t": 1214000,
+    "artist": "Skatman",
+    "title": "ID"
+   },
+   {
+    "t": 1512000,
+    "artist": "Auggië",
+    "title": "Ballo Da Sola"
+   },
+   {
+    "t": 1735000,
+    "artist": "Blackloud",
+    "title": "Like This Like That"
+   },
+   {
+    "t": 1925000,
+    "artist": "Oxia",
+    "title": "Domino (Rework)",
+    "alerta": "Solo en whatstheid (audio); no está en 1001tracklists ni trackid"
+   },
+   {
+    "t": 1967000,
+    "artist": "TB-203",
+    "title": "Discombobulated"
+   },
+   {
+    "t": 2281000,
+    "artist": "Jordan Lev",
+    "title": "My Only"
+   },
+   {
+    "t": 2371000,
+    "artist": "Beave",
+    "title": "1997",
+    "alerta": "Solo en whatstheid (audio, figura como Radio Edit); 1001 y trackid siguen con Jordan Lev hasta 42:39"
+   },
+   {
+    "t": 2568000,
+    "artist": "Ivory & Aera",
+    "title": "Connection"
+   },
+   {
+    "t": 2810000,
+    "artist": "Yet More",
+    "title": "Summer 98",
+    "info": "Inédito; según comentarios saldrá en Innervisions"
+   },
+   {
+    "t": 3183000,
+    "artist": "Alessio Cristiano",
+    "title": "Dream",
+    "info": "Lo confirmó el propio artista en los comentarios de YouTube"
+   },
+   {
+    "t": 3432000,
+    "artist": "Glowal & Luca Luper",
+    "title": "BamBoom",
+    "alerta": "whatstheid (audio, 56:51) dice Gil Berg - Marine 9 (Dimitris Kalfas Remix); Glowal comentó que su track entra en 1:00:00",
+    "info": "Confirmado por Glowal en los comentarios de YouTube"
+   },
+   {
+    "t": 3693000,
+    "artist": "Jimi Jules",
+    "title": "Dancing Is Dead",
+    "info": "Identificado en comentarios de YouTube; whatstheid lo deja como ID"
+   },
+   {
+    "t": 3959000,
+    "artist": "Supermax",
+    "title": "Lovemachine (Solomun Remix)"
+   },
+   {
+    "t": 4224000,
+    "artist": "Ivory",
+    "title": "This Love",
+    "info": "Un comentario dice que es un remix inédito de Ivory"
+   },
+   {
+    "t": 4354000,
+    "artist": "Enzo Siragusa, Nima Gorji & Seb Zito",
+    "title": "Foreal (Seb Zito Remix)",
+    "alerta": "Solo en whatstheid (audio); no está en 1001tracklists"
+   },
+   {
+    "t": 4467000,
+    "artist": "Tri/xon",
+    "title": "MAD/NESS"
+   },
+   {
+    "t": 4749000,
+    "artist": "Jimi Jules & Tri/xon & Dixon & Trikk",
+    "title": "Looking For You"
+   },
+   {
+    "t": 5014000,
+    "artist": "ID",
+    "title": "ID"
+   },
+   {
+    "t": 5350000,
+    "artist": "Samm (BE) & AN21 & Rampa",
+    "title": "Flexion",
+    "info": "En los comentarios figura como \"Fluxion\" (antes \"Reflection\"); minuto del comentario de @franky.mp3"
+   }
+  ]
  }
 }
