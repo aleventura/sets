@@ -299,6 +299,12 @@
   .yt-box{display:block;width:100%;max-width:360px;height:0;margin:0 auto;overflow:hidden;border-radius:8px;background:#000}
   body.yt-on .yt-box{height:auto;aspect-ratio:16/9;min-height:200px;margin:6px auto 4px}
   .yt-box iframe{width:100%;height:100%;border:0;display:block}
+  /* 1.55: video colapsable (el iframe conserva su tamaño, solo se recorta: así sigue sonando) */
+  .yt-tog{display:none;margin:4px auto 0;background:none;border:1px solid #3a3a46;color:var(--dim);
+    border-radius:14px;font-size:12px;padding:3px 12px;cursor:pointer}
+  body.yt-on .yt-tog{display:block}
+  body.yt-on.yt-col .yt-box{height:0;min-height:0;margin:0 auto}
+  body.yt-col .yt-box iframe{height:202px}
   .ytb{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#d33;border-radius:3px;padding:0 4px;margin-right:5px;vertical-align:1px}
   /* iframe del widget, oculto pero presente (display:none suspende el audio en iOS) */
   .pl-frame{position:absolute;bottom:0;left:0;width:1px;height:1px;overflow:hidden;
@@ -541,6 +547,7 @@
       <div class="pl-fixed">
       <div class="pl-full-title" id="fullTitle"></div>
       <div class="pl-full-artist" id="fullArtist"></div>
+      <button class="yt-tog" id="ytTog" type="button"></button>
       <div class="yt-box" id="ytBox"><div id="ytw"></div></div>
       <div class="pl-ctrl">
         <button class="fbtn pp" id="fullPlay" aria-label="Play/Pausa"><span class="ic"></span><span class="cap">Play</span></button>
@@ -593,7 +600,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.54';
+const APP_VERSION = '1.55';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -848,9 +855,9 @@ const ytW = (function(){
   function tick(){ emit('progress', { currentPosition: pos() }); }
   function onState(e){
     const S = YT.PlayerState;
-    if (e.data === S.PLAYING){ emit('play'); clearInterval(timer); timer = setInterval(tick, 500); }
-    else if (e.data === S.PAUSED){ clearInterval(timer); tick(); emit('pause'); }
-    else if (e.data === S.ENDED){ clearInterval(timer); emit('finish'); }
+    if (e.data === S.PLAYING){ ytW.playing = true; emit('play'); clearInterval(timer); timer = setInterval(tick, 500); }
+    else if (e.data === S.PAUSED){ if (ytW.playing) ytW.pausedAt = Date.now(); ytW.playing = false; clearInterval(timer); tick(); emit('pause'); }
+    else if (e.data === S.ENDED){ ytW.playing = false; clearInterval(timer); emit('finish'); }
   }
   return {
     preload(){ api(null); },
@@ -873,6 +880,38 @@ const ytW = (function(){
     setVolume(v){ api(function(){ p.setVolume(v); }); }
   };
 })();
+// 1.55: colapsar el video (se recuerda en este dispositivo)
+const LS_YTCOL = 'sc_sets_ytcollapsed_v1';
+function syncYtTog(){
+  const col = document.body.classList.contains('yt-col');
+  const b = document.getElementById('ytTog'); if (b) b.textContent = col ? '▾ Mostrar video' : '▴ Ocultar video';
+}
+(function(){
+  try { if (localStorage.getItem(LS_YTCOL) === '1') document.body.classList.add('yt-col'); } catch(e){}
+  document.addEventListener('DOMContentLoaded', syncYtTog);
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('#ytTog')) return;
+    const col = document.body.classList.toggle('yt-col');
+    try { localStorage.setItem(LS_YTCOL, col ? '1' : '0'); } catch(e){}
+    syncYtTog(); try { syncHeaderHeight(); } catch(err){}
+  });
+})();
+// 1.55: el iPhone pausa el video de YouTube al cambiar de aplicación; al volver se reanuda solo
+// si estaba sonando al salir (o se pausó en los 3 s previos, por el propio cambio de app).
+let ytResume = false;
+function ytOnHide(){
+  if (ENGINE !== 'yt') return;
+  ytResume = !!ytW.playing || (ytW.pausedAt && Date.now() - ytW.pausedAt < 3000);
+}
+function ytOnShow(){
+  if (ENGINE !== 'yt' || !ytResume) return;
+  ytResume = false;
+  [300, 1500].forEach(function(ms){ setTimeout(function(){ if (ENGINE === 'yt' && !ytW.playing) { try { ytW.play(); } catch(e){} } }, ms); });
+}
+document.addEventListener('visibilitychange', function(){ document.hidden ? ytOnHide() : ytOnShow(); });
+window.addEventListener('pagehide', ytOnHide);
+window.addEventListener('pageshow', ytOnShow);
+
 function useEngineFor(url){
   const eng = isYT(url) ? 'yt' : 'sc';
   if (eng !== ENGINE){
