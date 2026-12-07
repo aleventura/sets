@@ -295,6 +295,11 @@
   .cbadges span:empty{display:none}
   .cbadges .cb-unk{color:var(--dim);opacity:.75;margin-left:2px}
 
+  /* 1.54: video de YouTube (sets de YouTube) — visible solo cuando suena un set de YouTube */
+  .yt-box{display:block;width:100%;max-width:360px;height:0;margin:0 auto;overflow:hidden;border-radius:8px;background:#000}
+  body.yt-on .yt-box{height:auto;aspect-ratio:16/9;min-height:200px;margin:6px auto 4px}
+  .yt-box iframe{width:100%;height:100%;border:0;display:block}
+  .ytb{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#d33;border-radius:3px;padding:0 4px;margin-right:5px;vertical-align:1px}
   /* iframe del widget, oculto pero presente (display:none suspende el audio en iOS) */
   .pl-frame{position:absolute;bottom:0;left:0;width:1px;height:1px;overflow:hidden;
     opacity:.01;pointer-events:none}
@@ -536,6 +541,7 @@
       <div class="pl-fixed">
       <div class="pl-full-title" id="fullTitle"></div>
       <div class="pl-full-artist" id="fullArtist"></div>
+      <div class="yt-box" id="ytBox"><div id="ytw"></div></div>
       <div class="pl-ctrl">
         <button class="fbtn pp" id="fullPlay" aria-label="Play/Pausa"><span class="ic"></span><span class="cap">Play</span></button>
         <div class="pl-bar-wrap">
@@ -587,7 +593,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.53';
+const APP_VERSION = '1.54';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -725,7 +731,9 @@ let filter = localStorage.getItem(LS_FILTER) || 'all';  // all|new|progress|done
 let currentIndex = -1;               // set seleccionado en la UI (o -1)
 let loadedIndex = -1;                // set realmente cargado en el widget (o -1)
 let playerState = 'stopped';         // 'playing' | 'paused' | 'stopped'
-let widget = null;
+let widget = null;                    // motor activo (widget de SoundCloud o adaptador de YouTube)
+let scW = null;                       // 1.54: widget de SoundCloud de la playlist
+let ENGINE = 'sc';                    // 1.54: 'sc' | 'yt'
 let widgetReady = false;
 let curPosMs = 0;                    // posición viva del set actual
 let curDurMs = 0;                    // duración viva del set actual
@@ -794,6 +802,87 @@ function passesFilter(s){
 }
 
 // 1.51: año del set al inicio del nombre (año en el título; si no trae, año de subida a SoundCloud)
+// ============================================================
+// 1.54: SETS DE YOUTUBE — se suman a una playlist de SoundCloud y suenan con el
+// reproductor de YouTube (mismo interfaz que el widget de SC: load/play/pause/seekTo…).
+// Para agregar otro: { url, title, artist, dur (ms), display_date } en la playlist que corresponda.
+// ============================================================
+const YT_EXTRA = {
+  'https://soundcloud.com/alejandro_ventura/sets/dj-ame-solo': [
+    { url: 'https://www.youtube.com/watch?v=UPujrUtPddI',
+      title: 'Âme DJ - Live from Circoloco DC-10 Ibiza (05.10.2026 Terrace)',
+      artist: 'CIRCOLOCO', dur: 5409000, display_date: '2026-11-09' },
+  ],
+};
+function ytId(url){ const m = /(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/)([\w-]{11})/.exec(url || ''); return m ? m[1] : null; }
+function isYT(url){ return !!ytId(url); }
+function ytSets(plUrl){
+  return (YT_EXTRA[plUrl] || []).map(s => ({
+    url: s.url, title: withYear(s), year: setYear(s), artist: s.artist || '', dur: s.dur || 0,
+    art: 'https://i.ytimg.com/vi/' + ytId(s.url) + '/mqdefault.jpg', yt: true
+  }));
+}
+const ytW = (function(){
+  let p = null, ready = false, loading = false, timer = null;
+  const q = [], ev = {};
+  function api(cb){
+    if (ready) { cb(); return; }
+    if (cb) q.push(cb);
+    if (loading) return;
+    loading = true;
+    window.onYouTubeIframeAPIReady = function(){
+      p = new YT.Player('ytw', {
+        width: '100%', height: '100%',
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
+        events: {
+          onReady: function(){ ready = true; q.splice(0).forEach(f => { try { f(); } catch(e){} }); },
+          onStateChange: onState
+        }
+      });
+    };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(sc);
+  }
+  function emit(n, a){ if (ENGINE !== 'yt') return; (ev[n] || []).forEach(f => f(a)); }
+  function pos(){ return (ready && p && p.getCurrentTime) ? Math.round(p.getCurrentTime() * 1000) : 0; }
+  function tick(){ emit('progress', { currentPosition: pos() }); }
+  function onState(e){
+    const S = YT.PlayerState;
+    if (e.data === S.PLAYING){ emit('play'); clearInterval(timer); timer = setInterval(tick, 500); }
+    else if (e.data === S.PAUSED){ clearInterval(timer); tick(); emit('pause'); }
+    else if (e.data === S.ENDED){ clearInterval(timer); emit('finish'); }
+  }
+  return {
+    preload(){ api(null); },
+    on(n, f){ (ev[n] = ev[n] || []).push(f); },
+    load(url, opts){
+      const id = ytId(url), cb = opts && opts.callback;
+      api(function(){
+        p.loadVideoById({ videoId: id, startSeconds: (pendingSeekMs && pendingSeekMs > 1000) ? pendingSeekMs / 1000 : 0 });
+        if (!cb) return;
+        let n = 0;
+        (function wait(){ if ((p.getDuration && p.getDuration() > 0) || n++ > 40) { cb(); return; } setTimeout(wait, 250); })();
+      });
+    },
+    play(){ api(function(){ p.playVideo(); }); },
+    pause(){ if (ready && p) p.pauseVideo(); },
+    seekTo(ms){ api(function(){ p.seekTo(ms / 1000, true); }); },
+    getPosition(cb){ cb(pos()); },
+    getDuration(cb){ cb((ready && p && p.getDuration) ? Math.round(p.getDuration() * 1000) : 0); },
+    isPaused(cb){ cb(!(ready && p && p.getPlayerState && p.getPlayerState() === YT.PlayerState.PLAYING)); },
+    setVolume(v){ api(function(){ p.setVolume(v); }); }
+  };
+})();
+function useEngineFor(url){
+  const eng = isYT(url) ? 'yt' : 'sc';
+  if (eng !== ENGINE){
+    try { if (widget) widget.pause(); } catch(e){}
+    ENGINE = eng;
+    widget = (eng === 'yt') ? ytW : scW;
+  }
+  document.body.classList.toggle('yt-on', ENGINE === 'yt');
+}
+
 function setYear(s){
   const m = /(?:^|[^0-9])((?:19|20)\d\d)(?![0-9])/.exec(s.title || '');
   if (m) return parseInt(m[1], 10);
@@ -913,7 +1002,7 @@ function cardHTML(s, i){
     <div class="card ${isCur?'playing':''} ${p.done?'done':''}" data-card="${i}">
       <div class="art">${artHTML(s.art)}${s.art?'':'♪'}</div>
       <div class="cbody">
-        <div class="ctitle">${esc(s.title)}</div>
+        <div class="ctitle">${s.yt ? '<span class="ytb">YT</span>' : ''}${esc(s.title)}</div>
         <div class="cartist">${esc(s.artist)}</div>
         <div class="cprog">
           <div class="cbar"><div class="cfill" style="width:${pct}%"></div></div>
@@ -1025,6 +1114,7 @@ function playSet(i){
   showPlayerFor(i);
   highlightCards();
 
+  useEngineFor(s.url);
   if (!widget){ return; }
   // Cargar el set como track individual (sin auto-avance de playlist).
   widget.load(s.url, {
@@ -1686,20 +1776,25 @@ function saveTid(){
 // ============================================================
 function bindWidget(){
   const E = SC.Widget.Events;
-  widget.bind(E.PLAY, function(){
+  const H = {};
+  const on = function(ev, k, f){
+    H[k] = f;
+    scW.bind(ev, function(e){ if (ENGINE === 'sc') f(e); });
+  };
+  on(E.PLAY, 'play', function(){
     playerState = 'playing';
     widget.getDuration(function(d){ if (d) curDurMs = d; });
     if (filter !== 'all') render();   // un set nuevo pasa a "en proceso": refrescar el filtro
     syncPlayIcons();
     highlightCards();
   });
-  widget.bind(E.PAUSE, function(){
+  on(E.PAUSE, 'pause', function(){
     playerState = 'paused';
     flushSave();
     syncPlayIcons();
     highlightCards();
   });
-  widget.bind(E.PLAY_PROGRESS, function(e){
+  on(E.PLAY_PROGRESS, 'progress', function(e){
     const cp = (e && e.currentPosition) ? e.currentPosition : 0;
     // Aplicar resume si quedó pendiente (respaldo por si el callback no alcanzó)
     if (pendingSeekMs && pendingSeekMs > 1000 && cp < pendingSeekMs - 4000){
@@ -1709,7 +1804,7 @@ function bindWidget(){
     renderTimes(cp);
     maybeSave();
   });
-  widget.bind(E.FINISH, function(){
+  on(E.FINISH, 'finish', function(){
     if (loadedIndex < 0) return;
     const s = SETS[loadedIndex];
     savePos(s.url, curDurMs, curDurMs, true);
@@ -1720,6 +1815,8 @@ function bindWidget(){
     updateFullMarkBtn();
     updateSub();
   });
+  // 1.54: mismos manejadores para el reproductor de YouTube (se registran una vez)
+  if (!ytW._bound){ ytW._bound = true; ['play','pause','progress','finish'].forEach(k => ytW.on(k, function(e){ H[k](e); })); }
 }
 
 // ============================================================
@@ -2149,7 +2246,9 @@ function loadPlaylist(){
   const iframe = document.createElement('iframe');
   iframe.id = 'scw'; iframe.setAttribute('allow', 'autoplay'); iframe.src = widgetUrl(PLAYLIST_URL);
   oldFr.parentNode.replaceChild(iframe, oldFr);
+  try { ytW.pause(); } catch(e){}
   widget = SC.Widget(iframe);
+  scW = widget; ENGINE = 'sc'; document.body.classList.remove('yt-on');
 
   let loaded = false;
   const guard = setTimeout(() => { if (!loaded) fail('La playlist tardó demasiado o es privada. Ábrela con conexión a SoundCloud.'); }, 20000);
@@ -2171,6 +2270,9 @@ function loadPlaylist(){
           dur: s.duration || 0,
           art: s.artwork_url || (s.user && s.user.avatar_url) || null
         })).filter(s => s.url);
+        // 1.54: sets de YouTube de esta playlist (al inicio, son los más nuevos)
+        const yts = ytSets(PLAYLIST_URL);
+        if (yts.length){ SETS = yts.concat(SETS.filter(x => !yts.some(y => y.url === x.url))); ytW.preload(); }
         // 1.39: actualizar la cantidad de sets de esta playlist en el selector
         if (PL_COUNT[PLAYLIST_URL] !== SETS.length){
           PL_COUNT[PLAYLIST_URL] = SETS.length;
