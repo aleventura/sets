@@ -31057,5 +31057,133 @@
     "info": "En los comentarios figura como \"Fluxion\" (antes \"Reflection\"); minuto del comentario de @franky.mp3"
    }
   ]
+ },
+ "https://soundcloud.com/ontherecradio/glowal-on-the-record-349": {
+  "title": "Glowal - On The Record #349",
+  "ordered": true,
+  "source": "https://soundcloud.com/ontherecradio/glowal-on-the-record-349",
+  "sources": [
+   {
+    "name": "1001tracklists",
+    "url": "https://www.1001tracklists.com/tracklist/26hj5n9k/glowal-on-the-record-349-2026-10-30.html"
+   },
+   {
+    "name": "trackid.net",
+    "url": "https://trackid.net/audiostreams/glowal-on-the-record-349"
+   }
+  ],
+  "tracks": [
+   {
+    "artist": "Corpino",
+    "title": "Supernatural",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 103000
+   },
+   {
+    "artist": "HaZa",
+    "title": "Give It To You",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 354000
+   },
+   {
+    "artist": "Mat.Joe & Florian Kruse & Isis Salam",
+    "title": "We Want It",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 598000
+   },
+   {
+    "artist": "Glowal & Luca Luperini",
+    "title": "Bamboom",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)"
+   },
+   {
+    "artist": "Tame Impala",
+    "title": "Loser (Fcukers Remix)",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 1094000
+   },
+   {
+    "artist": "Glowal",
+    "title": "Mofo Dance",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)"
+   },
+   {
+    "artist": "Fel C & Luciano Scaloni",
+    "title": "Fire, Fire (Luca Luper Remix)",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 1475000
+   },
+   {
+    "artist": "Miss Monique & Henri Bergmann & Mario Eighta",
+    "title": "17",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 1758000,
+    "alts": [
+     {
+      "artist": "Kantie",
+      "title": "Exploration",
+      "fuente": "trackid.net (audio)",
+      "t": 1758000
+     }
+    ],
+    "alerta": "trackid (audio, 29:18) dice Kantie - Exploration; 1001tracklists dice Miss Monique & Henri Bergmann & Mario Eighta - 17"
+   },
+   {
+    "artist": "Dabu",
+    "title": "Can't Say No",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 1941000
+   },
+   {
+    "artist": "Martin Trevy",
+    "title": "Believe It",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 2154000
+   },
+   {
+    "artist": "Glowal",
+    "title": "Dopamine",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)"
+   },
+   {
+    "artist": "Glowal",
+    "title": "Imagination",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 2629000
+   },
+   {
+    "artist": "Xoro",
+    "title": "Syncopated",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 2881000
+   },
+   {
+    "artist": "ALOK & DJ Glen & ICARUZ",
+    "title": "Weekend Warriors",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 3190000
+   },
+   {
+    "artist": "Glowal",
+    "title": "Love Will Find The Moment",
+    "fuente": "1001tracklists",
+    "ider": "Baker999 (12.5k)",
+    "t": 3509000
+   }
+  ]
  }
 }
