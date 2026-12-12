@@ -600,12 +600,29 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.55';
+const APP_VERSION = '1.56';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const IC_PREV  = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="2.4" height="12" rx="1"/><path d="M20 6v12L9.5 12z"/></svg>';
 const IC_NEXT  = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.6" y="6" width="2.4" height="12" rx="1"/><path d="M4 6v12l10.5-6z"/></svg>';
+// 1.56: SETS SUELTOS — sets de SoundCloud que no están en una playlist propia.
+// Aparecen en Otros · Sets sueltos. Para agregar otro: { url, title, artist } (url = link del set en
+// soundcloud.com); la carátula, el artista y la duración reales se completan la primera vez que se abre.
+const LOOSE_PL = 'sueltos';
+const LOOSE_SETS = [
+  { url: 'https://soundcloud.com/rooz-sf/ricardo-villalobos-live-at-circoloco-july-2026',
+    title: 'Ricardo Villalobos - Live at Circoloco DC-10 Ibiza July 2026', artist: 'Rooz' },
+];
+const LS_LOOSEMETA = 'sc_sets_loosemeta_v1'; // { <setUrl>: {title,artist,art,dur,date} } leído del widget
+function looseMeta(){ try { return JSON.parse(localStorage.getItem(LS_LOOSEMETA) || '{}') || {}; } catch(e){ return {}; } }
+function isLoose(url){ return LOOSE_SETS.some(x => x.url === url); }
+function looseSounds(){
+  const meta = looseMeta();
+  return LOOSE_SETS.map(x => { const m = meta[x.url] || {}; return {
+    permalink_url: x.url, title: m.title || x.title, display_date: m.date || x.display_date,
+    user: { username: m.artist || x.artist || '' }, duration: m.dur || x.dur || 0, artwork_url: m.art || null }; });
+}
 // Playlists públicas navegables (editar aquí para agregar/quitar una)
 const PLAYLISTS = [
   { name: 'app_list',            url: 'https://soundcloud.com/alejandro_ventura/sets/app_list', n: 7 },
@@ -636,6 +653,7 @@ const PLAYLISTS = [
   { name: 'Track · Supernova',   url: 'https://soundcloud.com/alejandro_ventura/sets/track-supernova', n: 16 },
   { name: 'Best sets Alec',      url: 'https://soundcloud.com/alejandro_ventura/sets/copy-of-best-sets-alec', n: 29 },
   { name: 'Revisar 2026',        url: 'https://soundcloud.com/alejandro_ventura/sets/revisar-2026', n: 56 },
+  { name: 'Sets sueltos',        url: LOOSE_PL, n: LOOSE_SETS.length },
 ]
 const LS_PL = 'sc_sets_playlist_v1';   // última playlist elegida
 // 1.39: playlists agrupadas por tipo (prefijo "DJ · ", "Festival · ", "Track · "; el resto = Otros).
@@ -1165,6 +1183,23 @@ function playSet(i){
         if (d){ curDurMs = d; savePos(s.url, curPosMs, d); }
         renderTimes(curPosMs);
       });
+      // 1.56: set suelto: completar título, artista y carátula con lo que entrega SoundCloud
+      if (ENGINE === 'sc' && isLoose(s.url) && widget.getCurrentSound){
+        widget.getCurrentSound(function(snd){
+          if (!snd || SETS[i] !== s) return;
+          const m = { title: snd.title || '', artist: (snd.user && snd.user.username) || '',
+            art: snd.artwork_url || (snd.user && snd.user.avatar_url) || null, dur: snd.duration || 0,
+            date: snd.display_date || snd.release_date || snd.created_at || '' };
+          const all = looseMeta(); all[s.url] = m;
+          try { localStorage.setItem(LS_LOOSEMETA, JSON.stringify(all)); } catch(e){}
+          const t = { title: m.title || s.title, display_date: m.date };
+          s.title = withYear(t); s.year = setYear(t);
+          if (m.artist) s.artist = m.artist;
+          if (m.art) s.art = m.art;
+          if (m.dur) s.dur = m.dur;
+          render(); highlightCards();
+        });
+      }
       if (pendingSeekMs && pendingSeekMs > 1000){
         widget.seekTo(pendingSeekMs);
       }
@@ -2283,7 +2318,7 @@ function loadPlaylist(){
   // recrear el iframe para forzar un READY fresco del widget en cada cambio de playlist
   const oldFr = document.getElementById('scw');
   const iframe = document.createElement('iframe');
-  iframe.id = 'scw'; iframe.setAttribute('allow', 'autoplay'); iframe.src = widgetUrl(PLAYLIST_URL);
+  iframe.id = 'scw'; iframe.setAttribute('allow', 'autoplay'); iframe.src = widgetUrl(PLAYLIST_URL === LOOSE_PL ? LOOSE_SETS[0].url : PLAYLIST_URL);
   oldFr.parentNode.replaceChild(iframe, oldFr);
   try { ytW.pause(); } catch(e){}
   widget = SC.Widget(iframe);
@@ -2325,6 +2360,8 @@ function loadPlaylist(){
         loadTracklists(); loadSpLib(); loadRbTags();
         loadTags();
       };
+      // 1.56: "Sets sueltos" no es una playlist de SoundCloud: la lista sale de LOOSE_SETS
+      if (PLAYLIST_URL === LOOSE_PL){ buildSets(looseSounds()); return; }
       const missing = [];
       (sounds || []).forEach((s, i) => { if (!(s && s.permalink_url)) missing.push(i); });
       if (!missing.length){ buildSets(sounds); return; }
