@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>Sets · SoundCloud</title>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <style>
@@ -501,6 +503,156 @@
   .seek-rows .seek-row.r2 .seek:nth-child(2){grid-column:3}
   .seek-rows .seek-row.r2 .seek:nth-child(3){grid-column:4}
   .pl-ctrl .pl-times{margin-bottom:0}
+
+  /* ============================================================
+     1.57: estilo iOS (Apple Human Interface Guidelines), mismo layout.
+     Paleta del modo oscuro de iOS, fuente del sistema, materiales con
+     blur, superficies sin bordes gruesos, zonas de toque de 44 px y
+     animaciones cortas con la curva de los sheets de iOS.
+     Se agrega al final para pisar las capas anteriores sin tocarlas.
+     ============================================================ */
+  :root{
+    --bg:#000; --fg:#fff; --dim:#98989f; --card:#1c1c1e;
+    --border:#38383a; --acc:#ff9f0a; --acc2:#0a84ff; --ok:#30d158; --no:#ff453a; --mark:#ffd60a;
+    --btn:#2c2c2e; --btn-hover:#3a3a3c;
+    --ios-fill:rgba(120,120,128,.32);
+    --ios-fill2:rgba(118,118,128,.24);
+    --ios-sep:rgba(84,84,88,.6);
+    --ios-mat:rgba(22,22,24,.72);
+    --ios-ease:cubic-bezier(.32,.72,0,1);
+    --ios-press:cubic-bezier(.2,.8,.2,1);
+  }
+  html,body{background:#000;color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',sans-serif;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+
+  /* Barra superior: material translúcido con separador fino */
+  header{background:var(--ios-mat);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--ios-sep)}
+  .head-row h1{font-size:17px;font-weight:600;letter-spacing:-.4px}
+  .head-row .sub{font-size:13px}
+  header a[href="beta.html"]{background:rgba(255,159,10,.14)!important;border:0!important;border-radius:10px!important;color:var(--acc)!important}
+
+  /* Controles: select y chips como en iOS (relleno gris, sin borde) */
+  .pl-select{background:var(--ios-fill2);border:0;border-radius:10px;font-size:15px;font-weight:600;
+    padding:9px 12px;min-height:36px}
+  .chip{background:var(--ios-fill2);border:0;border-radius:999px;font-weight:600;min-height:32px;
+    transition:background .2s var(--ios-press),color .2s var(--ios-press),transform .15s var(--ios-press)}
+  .chip:active{background:var(--btn-hover);transform:scale(.96)}
+  .chip.active{background:var(--acc);color:#000}
+  .chip.active .n{opacity:.75}
+
+  /* Tarjetas de set: superficie elevada de iOS */
+  .card{background:var(--card);border:.5px solid rgba(255,255,255,.06);border-radius:14px;
+    transition:background .2s var(--ios-press),transform .18s var(--ios-press),border-color .2s ease}
+  .card:active{background:#2c2c2e;transform:scale(.985)}
+  .card .art{background:linear-gradient(135deg,#3a3a3c,#2c2c2e);border-radius:10px}
+  .card.done{background:#17301f;border-color:rgba(48,209,88,.35)}
+  .card.playing{background:#3b2a10;border-color:rgba(255,159,10,.8)}
+  .ctitle{font-weight:600;letter-spacing:-.2px}
+  .cartist{font-size:13px}
+  .cbar{background:var(--ios-fill);height:4px}
+  .cplay{background:var(--acc);color:#000;transition:transform .18s var(--ios-press)}
+  .cplay:active{transform:scale(.9)}
+  .cplay.ghost{background:var(--ios-fill2);border:0;color:#fff}
+  .cmini{background:var(--ios-fill2);border:0;color:var(--dim);position:relative;
+    transition:transform .18s var(--ios-press),background .2s ease}
+  .cmini.on{background:var(--ok);color:#000}
+
+  /* Zonas de toque de al menos 44 px sin agrandar lo que se ve */
+  .cmini::before,.tk-heard-btn::before,.tk-act button::before,.mk-x::before,.tk-addmk::before,.tk-tag::before{
+    content:"";position:absolute;inset:-4px}
+  .tk-heard-btn,.tk-act button,.mk-x,.tk-addmk,.tk-tag{position:relative}
+
+  /* Mini reproductor: material translúcido */
+  .pl-mini{background:var(--ios-mat);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--ios-sep);box-shadow:none;
+    transition:transform .45s var(--ios-ease)}
+  .pl-progress{background:var(--ios-fill);transition:transform .45s var(--ios-ease)}
+  .pl-mini-art{border-radius:8px;background:#2c2c2e}
+  .pl-t{font-size:15px;font-weight:600;letter-spacing:-.2px}
+  .pl-a{font-size:13px}
+  .pl-round{background:var(--acc);color:#000;transition:transform .18s var(--ios-press)}
+  .pl-round:active{transform:scale(.9)}
+  .pl-round.ghost{background:var(--ios-fill2);border:0;color:#fff}
+
+  /* Reproductor expandido: sheet con la curva de iOS y asa (grabber) */
+  .pl-full{background:#000;transition:transform .5s var(--ios-ease)}
+  .pl-collapse{font-size:0;padding:14px 60px 12px;min-height:44px}
+  .pl-collapse::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#5a5a5e}
+  .pl-full-title{font-size:20px;font-weight:700;letter-spacing:-.4px}
+  .pl-full-by{color:var(--dim);font-weight:400}
+  .pl-bar{background:var(--ios-fill);height:6px;border-radius:3px}
+  .pl-times{font-size:12px}
+  .pl-ctrl .fbtn.pp .ic{background:var(--acc);color:#000;transition:transform .18s var(--ios-press)}
+  .pl-ctrl .fbtn.pp:active .ic{transform:scale(.9)}
+
+  /* Saltos: botones con tinte (estilo "tinted" de iOS), sin borde */
+  .seek,.seek-row .seek{border:0;transition:transform .15s var(--ios-press),background .2s ease}
+  .seek-row .seek:not(.back),.seek:not(.back){background:rgba(255,159,10,.16);color:var(--acc)}
+  .seek-row .seek.back,.seek.back{background:rgba(10,132,255,.18);color:var(--acc2)}
+  .seek:active{transform:scale(.92)}
+  .seek-row .seek:not(.back):active{background:rgba(255,159,10,.28)}
+  .seek-row .seek.back:active{background:rgba(10,132,255,.3)}
+
+  /* Tracklist: celdas agrupadas de iOS */
+  .tk{background:var(--card);border:.5px solid rgba(255,255,255,.06);border-radius:12px;
+    transition:background .2s ease}
+  .tk:last-child{border-bottom:.5px solid rgba(255,255,255,.06)}
+  .tk:active{background:#2c2c2e}
+  .tk.heard{background:#17301f;border-color:rgba(48,209,88,.35)}
+  .tk.now,.gapline.now{background:#3b2a10;border-color:rgba(255,159,10,.8);border-radius:12px}
+  .tk.tk-gap,.gapline{border:1px dashed #48484a;border-radius:12px}
+  .tk.tk-gap.heard,.gapline.heard{border-style:solid;border-color:rgba(48,209,88,.35);background:#17301f}
+  .tk-heard-btn .hc{border:1.5px solid #636366;color:#8e8e93;transition:transform .15s var(--ios-press),background .2s ease}
+  .tk.heard .tk-heard-btn .hc,.gapline.heard .tk-heard-btn .hc{background:var(--ok);border-color:var(--ok);color:#000}
+  .tk-unk{color:#8e8e93}
+  .tk-chip{background:var(--ios-fill2);border:0;border-radius:6px;padding:2px 7px}
+  .tk-chip.atr{background:rgba(255,159,10,.16);color:var(--acc)}
+  .tk-prog{background:var(--acc)}
+  .tk-alert{color:#ff9f0a}
+  .mk-time{background:rgba(255,214,10,.14);border:0;color:var(--mark)}
+  .mk-inline::before{background:rgba(255,214,10,.45)}
+  .mk-t{background:var(--ios-fill2);border:0;border-radius:6px}
+
+  /* Campos de texto */
+  .tk-note input,.tid-form input,.tl-paste textarea{background:var(--ios-fill2);border:1px solid transparent;border-radius:10px;font-size:16px}
+  .tk-note input:focus,.tid-form input:focus,.tl-paste textarea:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+  .tk-note button,.tid-form button,.tl-actions button{border-radius:10px;background:var(--acc2)}
+  .tk-note button.ghost,.tl-actions button.ghost{background:var(--ios-fill2);border:0}
+  .sect-head .add{background:rgba(255,159,10,.16);border:0;border-radius:10px}
+  .yt-tog{border:0;background:var(--ios-fill2);border-radius:999px}
+
+  /* Modal de atributos: sheet de iOS que sube con la misma curva */
+  .tagmodal-bg{background:rgba(0,0,0,.45)}
+  .tagmodal-sheet{background:#1c1c1e;border-top:0;border-top-left-radius:14px;border-top-right-radius:14px;
+    box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+  .tagmodal-sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#5a5a5e;margin:6px auto 0}
+  .tagmodal-head{border-bottom:.5px solid var(--ios-sep);padding:8px 16px 12px}
+  .tagmodal-head .t{font-size:17px;font-weight:600;letter-spacing:-.4px}
+  .tagmodal-head .x{width:30px;height:30px;border-radius:50%;background:var(--ios-fill2);color:#98989f;
+    font-size:20px;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
+  .tagmodal-head .x::before{content:"";position:absolute;inset:-7px}
+  .tagmodal.open .tagmodal-bg{animation:iosFade .3s ease both}
+  .tagmodal.open .tagmodal-sheet{animation:iosSheetUp .45s var(--ios-ease) both}
+  @keyframes iosFade{from{opacity:0}to{opacity:1}}
+  @keyframes iosSheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .tm-opt{border-bottom:.5px solid var(--ios-sep)}
+  .tm-opt:active{background:#2c2c2e}
+  .tm-radio,.tm-cols .tm-radio{border-radius:50%;border:1.5px solid #636366}
+  .tm-opt.on .tm-radio{background:var(--acc2);border-color:var(--acc2)}
+  .tm-opt.on .tm-radio::after{inset:auto;left:50%;top:45%;width:30%;height:55%;background:none;border-radius:0;
+    border:solid #fff;border-width:0 2px 2px 0;transform:translate(-50%,-50%) rotate(45deg)}
+  .tm-star{transition:transform .15s var(--ios-press)}
+  .tm-star:active{transform:scale(.85)}
+  .tm-star.on{color:var(--mark)}
+
+  /* Accesibilidad: sin animaciones si el sistema pide reducir movimiento */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important}
+    .card:active,.chip:active,.seek:active,.cplay:active,.pl-round:active{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -600,7 +752,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.56';
+const APP_VERSION = '1.57';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
