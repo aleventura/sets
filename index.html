@@ -752,7 +752,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.57';
+const APP_VERSION = '1.58';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -805,7 +805,7 @@ const PLAYLISTS = [
   { name: 'Track · Supernova',   url: 'https://soundcloud.com/alejandro_ventura/sets/track-supernova', n: 16 },
   { name: 'Best sets Alec',      url: 'https://soundcloud.com/alejandro_ventura/sets/copy-of-best-sets-alec', n: 29 },
   { name: 'Revisar 2026',        url: 'https://soundcloud.com/alejandro_ventura/sets/revisar-2026', n: 56 },
-  { name: 'Sets sueltos',        url: LOOSE_PL, n: LOOSE_SETS.length },
+  { name: 'Sets sueltos',        url: LOOSE_PL, n: LOOSE_SETS.length + 1 }, // + sets de YouTube (YT_EXTRA)
 ]
 const LS_PL = 'sc_sets_playlist_v1';   // última playlist elegida
 // 1.39: playlists agrupadas por tipo (prefijo "DJ · ", "Festival · ", "Track · "; el resto = Otros).
@@ -989,6 +989,12 @@ const YT_EXTRA = {
     { url: 'https://www.youtube.com/watch?v=UPujrUtPddI',
       title: 'Âme DJ - Live from Circoloco DC-10 Ibiza (05.10.2026 Terrace)',
       artist: 'CIRCOLOCO', dur: 5409000, display_date: '2026-11-09' },
+  ],
+  // 1.58: sets de YouTube sueltos (Otros · Sets sueltos)
+  [LOOSE_PL]: [
+    { url: 'https://www.youtube.com/watch?v=5SH45zwthQE',
+      title: 'SISTEK | Melodic Afrohouse @ SUNLAB',
+      artist: 'amebe', dur: 7413000 },
   ],
 };
 function ytId(url){ const m = /(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/)([\w-]{11})/.exec(url || ''); return m ? m[1] : null; }
