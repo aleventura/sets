@@ -31185,5 +31185,114 @@
     "t": 3509000
    }
   ]
+ },
+ "https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/": {
+  "title": "Glowal - DJ Mag Sessions (09-12-2026)",
+  "ordered": true,
+  "source": "https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/",
+  "sources": [
+   {
+    "name": "1001tracklists",
+    "url": "https://www.1001tracklists.com/tracklist/lbudh99/glowal-dj-mag-italy-radioshow-2026-12-09.html"
+   },
+   {
+    "name": "hearthis.at (transcripción)",
+    "url": "https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/"
+   }
+  ],
+  "tracks": [
+   {
+    "artist": "Tripolism & Orsay",
+    "title": "Prins Henrik",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   },
+   {
+    "artist": "WhoMadeWho & LAMPETEE & UVITA",
+    "title": "Lovers",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   },
+   {
+    "artist": "Chris Avantgarde & Sama (US) & STOCKHOLMusic",
+    "title": "Acid",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   },
+   {
+    "artist": "Ivory & Aera",
+    "title": "Connection",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 13:32 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Justice",
+    "title": "Safe And Sound",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   },
+   {
+    "artist": "Glowal",
+    "title": "Mofo Dance",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 22:52 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Fideles ft. Alle",
+    "title": "Designer",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 26:08 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Glowal & Luca Luper",
+    "title": "Bamboom",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   },
+   {
+    "artist": "Fel C & Luciano Scaloni",
+    "title": "Fire, Fire",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 34:14 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Glowal",
+    "title": "Flames",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 41:12 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Glowal",
+    "title": "Don't Change My Face",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 42:00 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "The Notorious B.I.G. ft. Bone Thugs-N-Harmony",
+    "title": "Notorious Thugs",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 46:49 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Adana Twins ft. Glowal",
+    "title": "My Computer",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)",
+    "info": "La voz se reconoce cerca de 50:24 (transcripción automática de hearthis.at); no es el inicio del track"
+   },
+   {
+    "artist": "Undercatt",
+    "title": "Nostos",
+    "fuente": "1001tracklists",
+    "ider": "tocco_scuro (415.5k)"
+   }
+  ]
  }
 }

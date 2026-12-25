@@ -307,6 +307,7 @@
   body.yt-on .yt-tog{display:block}
   body.yt-on.yt-col .yt-box{height:0;min-height:0;margin:0 auto}
   body.yt-col .yt-box iframe{height:202px}
+  .ytb.hab{background:#d9641e}
   .ytb{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#d33;border-radius:3px;padding:0 4px;margin-right:5px;vertical-align:1px}
   /* iframe del widget, oculto pero presente (display:none suspende el audio en iOS) */
   .pl-frame{position:absolute;bottom:0;left:0;width:1px;height:1px;overflow:hidden;
@@ -752,7 +753,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.58';
+const APP_VERSION = '1.59';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -805,7 +806,7 @@ const PLAYLISTS = [
   { name: 'Track · Supernova',   url: 'https://soundcloud.com/alejandro_ventura/sets/track-supernova', n: 16 },
   { name: 'Best sets Alec',      url: 'https://soundcloud.com/alejandro_ventura/sets/copy-of-best-sets-alec', n: 29 },
   { name: 'Revisar 2026',        url: 'https://soundcloud.com/alejandro_ventura/sets/revisar-2026', n: 56 },
-  { name: 'Sets sueltos',        url: LOOSE_PL, n: LOOSE_SETS.length + 1 }, // + sets de YouTube (YT_EXTRA)
+  { name: 'Sets sueltos',        url: LOOSE_PL, n: LOOSE_SETS.length + 2 }, // + sets de YouTube y hearthis.at (YT_EXTRA)
 ]
 const LS_PL = 'sc_sets_playlist_v1';   // última playlist elegida
 // 1.39: playlists agrupadas por tipo (prefijo "DJ · ", "Festival · ", "Track · "; el resto = Otros).
@@ -910,7 +911,7 @@ let loadedIndex = -1;                // set realmente cargado en el widget (o -1
 let playerState = 'stopped';         // 'playing' | 'paused' | 'stopped'
 let widget = null;                    // motor activo (widget de SoundCloud o adaptador de YouTube)
 let scW = null;                       // 1.54: widget de SoundCloud de la playlist
-let ENGINE = 'sc';                    // 1.54: 'sc' | 'yt'
+let ENGINE = 'sc';                    // 'sc' | 'yt' (1.54) | 'ha' (hearthis.at, 1.59)
 let widgetReady = false;
 let curPosMs = 0;                    // posición viva del set actual
 let curDurMs = 0;                    // duración viva del set actual
@@ -983,6 +984,7 @@ function passesFilter(s){
 // 1.54: SETS DE YOUTUBE — se suman a una playlist de SoundCloud y suenan con el
 // reproductor de YouTube (mismo interfaz que el widget de SC: load/play/pause/seekTo…).
 // Para agregar otro: { url, title, artist, dur (ms), display_date } en la playlist que corresponda.
+// 1.59: también acepta sets de hearthis.at (url = página del set; agregar art = carátula). Suenan con haW.
 // ============================================================
 const YT_EXTRA = {
   'https://soundcloud.com/alejandro_ventura/sets/dj-ame-solo': [
@@ -992,6 +994,10 @@ const YT_EXTRA = {
   ],
   // 1.58: sets de YouTube sueltos (Otros · Sets sueltos)
   [LOOSE_PL]: [
+    { url: 'https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/',
+      title: 'Glowal - DJ Mag Sessions (09-12-2026)',
+      artist: 'tocco_scuro', dur: 3594000, display_date: '2026-12-09',
+      art: 'https://img.hearthis.at/9/8/3/_/uploads/10649525/image_track/14801191/w200_h200_q70_ptrue_v2_m1796793407----cropped_1796793405389.jpg?m=1796793407' },
     { url: 'https://www.youtube.com/watch?v=5SH45zwthQE',
       title: 'SISTEK | Melodic Afrohouse @ SUNLAB',
       artist: 'amebe', dur: 7413000 },
@@ -999,10 +1005,12 @@ const YT_EXTRA = {
 };
 function ytId(url){ const m = /(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/)([\w-]{11})/.exec(url || ''); return m ? m[1] : null; }
 function isYT(url){ return !!ytId(url); }
+function isHA(url){ return /^https:\/\/hearthis\.at\/[^\/]+\/[^\/]+\/?$/.test(url || ''); }
 function ytSets(plUrl){
   return (YT_EXTRA[plUrl] || []).map(s => ({
     url: s.url, title: withYear(s), year: setYear(s), artist: s.artist || '', dur: s.dur || 0,
-    art: 'https://i.ytimg.com/vi/' + ytId(s.url) + '/mqdefault.jpg', yt: true
+    art: s.art || (isYT(s.url) ? 'https://i.ytimg.com/vi/' + ytId(s.url) + '/mqdefault.jpg' : null),
+    yt: isYT(s.url), ha: isHA(s.url)
   }));
 }
 const ytW = (function(){
@@ -1056,6 +1064,47 @@ const ytW = (function(){
     setVolume(v){ api(function(){ p.setVolume(v); }); }
   };
 })();
+// 1.59: SETS DE HEARTHIS.AT — audio nativo (<audio>) con el mismo interfaz que el widget de SC.
+// El audio de cada set está en <página del set>/listen.mp3.
+const haW = (function(){
+  const a = new Audio(), ev = {};
+  let ready = false, seekMs = null, onReady = null;
+  a.preload = 'auto';
+  function emit(n, x){ if (ENGINE !== 'ha') return; (ev[n] || []).forEach(f => f(x)); }
+  function pos(){ return seekMs != null ? seekMs : Math.round((a.currentTime || 0) * 1000); }
+  a.addEventListener('loadedmetadata', function(){
+    ready = true;
+    if (seekMs != null){ a.currentTime = seekMs / 1000; seekMs = null; }
+    const cb = onReady; onReady = null; if (cb) cb();
+  });
+  a.addEventListener('timeupdate', function(){ if (ready) emit('progress', { currentPosition: pos() }); });
+  a.addEventListener('play',  function(){ emit('play'); });
+  a.addEventListener('pause', function(){ emit('pause'); });
+  a.addEventListener('ended', function(){ emit('finish'); });
+  a.addEventListener('error', function(){
+    if (ENGINE !== 'ha') return;
+    emit('pause');
+    const sub = document.getElementById('sub');
+    if (sub){ sub.classList.add('err'); sub.textContent = 'hearthis.at no entregó el audio de este set'; }
+  });
+  function play(){ const p = a.play(); if (p && p.catch) p.catch(function(){}); }
+  return {
+    on(n, f){ (ev[n] = ev[n] || []).push(f); },
+    load(url, opts){
+      ready = false; onReady = (opts && opts.callback) || null;
+      seekMs = (pendingSeekMs && pendingSeekMs > 1000) ? pendingSeekMs : null;
+      a.src = url.replace(/\/?$/, '/') + 'listen.mp3';
+      a.load();
+    },
+    play: play,
+    pause(){ a.pause(); },
+    seekTo(ms){ if (ready) a.currentTime = ms / 1000; else seekMs = ms; },
+    getPosition(cb){ cb(pos()); },
+    getDuration(cb){ cb(isFinite(a.duration) ? Math.round(a.duration * 1000) : 0); },
+    isPaused(cb){ cb(a.paused); },
+    setVolume(v){ a.volume = v / 100; }
+  };
+})();
 // 1.55: colapsar el video (se recuerda en este dispositivo)
 const LS_YTCOL = 'sc_sets_ytcollapsed_v1';
 function syncYtTog(){
@@ -1089,11 +1138,11 @@ window.addEventListener('pagehide', ytOnHide);
 window.addEventListener('pageshow', ytOnShow);
 
 function useEngineFor(url){
-  const eng = isYT(url) ? 'yt' : 'sc';
+  const eng = isYT(url) ? 'yt' : (isHA(url) ? 'ha' : 'sc');
   if (eng !== ENGINE){
     try { if (widget) widget.pause(); } catch(e){}
     ENGINE = eng;
-    widget = (eng === 'yt') ? ytW : scW;
+    widget = (eng === 'yt') ? ytW : (eng === 'ha' ? haW : scW);
   }
   document.body.classList.toggle('yt-on', ENGINE === 'yt');
 }
@@ -1217,7 +1266,7 @@ function cardHTML(s, i){
     <div class="card ${isCur?'playing':''} ${p.done?'done':''}" data-card="${i}">
       <div class="art">${artHTML(s.art)}${s.art?'':'♪'}</div>
       <div class="cbody">
-        <div class="ctitle">${s.yt ? '<span class="ytb">YT</span>' : ''}${esc(s.title)}</div>
+        <div class="ctitle">${s.yt ? '<span class="ytb">YT</span>' : ''}${s.ha ? '<span class="ytb hab">HT</span>' : ''}${esc(s.title)}</div>
         <div class="cartist">${esc(s.artist)}</div>
         <div class="cprog">
           <div class="cbar"><div class="cfill" style="width:${pct}%"></div></div>
@@ -2049,6 +2098,8 @@ function bindWidget(){
   });
   // 1.54: mismos manejadores para el reproductor de YouTube (se registran una vez)
   if (!ytW._bound){ ytW._bound = true; ['play','pause','progress','finish'].forEach(k => ytW.on(k, function(e){ H[k](e); })); }
+  // 1.59: y para el de hearthis.at
+  if (!haW._bound){ haW._bound = true; ['play','pause','progress','finish'].forEach(k => haW.on(k, function(e){ H[k](e); })); }
 }
 
 // ============================================================
@@ -2479,6 +2530,7 @@ function loadPlaylist(){
   iframe.id = 'scw'; iframe.setAttribute('allow', 'autoplay'); iframe.src = widgetUrl(PLAYLIST_URL === LOOSE_PL ? LOOSE_SETS[0].url : PLAYLIST_URL);
   oldFr.parentNode.replaceChild(iframe, oldFr);
   try { ytW.pause(); } catch(e){}
+  try { haW.pause(); } catch(e){}
   widget = SC.Widget(iframe);
   scW = widget; ENGINE = 'sc'; document.body.classList.remove('yt-on');
 
@@ -2504,7 +2556,7 @@ function loadPlaylist(){
         })).filter(s => s.url);
         // 1.54: sets de YouTube de esta playlist (al inicio, son los más nuevos)
         const yts = ytSets(PLAYLIST_URL);
-        if (yts.length){ SETS = yts.concat(SETS.filter(x => !yts.some(y => y.url === x.url))); ytW.preload(); }
+        if (yts.length){ SETS = yts.concat(SETS.filter(x => !yts.some(y => y.url === x.url))); if (yts.some(y => y.yt)) ytW.preload(); }
         // 1.39: actualizar la cantidad de sets de esta playlist en el selector
         if (PL_COUNT[PLAYLIST_URL] !== SETS.length){
           PL_COUNT[PLAYLIST_URL] = SETS.length;
