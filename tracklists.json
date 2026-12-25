@@ -31198,6 +31198,9 @@
    {
     "name": "hearthis.at (transcripción)",
     "url": "https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/"
+   },
+   {
+    "name": "YouTube (audio, Content ID)"
    }
   ],
   "tracks": [
@@ -31205,26 +31208,33 @@
     "artist": "Tripolism & Orsay",
     "title": "Prins Henrik",
     "fuente": "1001tracklists",
-    "ider": "tocco_scuro (415.5k)"
+    "ider": "tocco_scuro (415.5k)",
+    "t": 31000,
+    "info": "YouTube (audio, Content ID) lo reconoce de 0:31 a 5:55; la mezcla puede entrar antes. Versión según YouTube: Extended Mix"
    },
    {
     "artist": "WhoMadeWho & LAMPETEE & UVITA",
     "title": "Lovers",
     "fuente": "1001tracklists",
-    "ider": "tocco_scuro (415.5k)"
+    "ider": "tocco_scuro (415.5k)",
+    "t": 343000,
+    "info": "YouTube (audio, Content ID) lo reconoce de 5:43 a 9:51; la mezcla puede entrar antes"
    },
    {
     "artist": "Chris Avantgarde & Sama (US) & STOCKHOLMusic",
     "title": "Acid",
     "fuente": "1001tracklists",
-    "ider": "tocco_scuro (415.5k)"
+    "ider": "tocco_scuro (415.5k)",
+    "t": 605000,
+    "info": "YouTube (audio, Content ID) lo reconoce de 10:05 a 13:15; la mezcla puede entrar antes"
    },
    {
     "artist": "Ivory & Aera",
     "title": "Connection",
     "fuente": "1001tracklists",
     "ider": "tocco_scuro (415.5k)",
-    "info": "La voz se reconoce cerca de 13:32 (transcripción automática de hearthis.at); no es el inicio del track"
+    "info": "YouTube (audio, Content ID) lo reconoce de 13:19 a 17:56; la mezcla puede entrar antes",
+    "t": 799000
    },
    {
     "artist": "Justice",
@@ -31237,7 +31247,8 @@
     "title": "Mofo Dance",
     "fuente": "1001tracklists",
     "ider": "tocco_scuro (415.5k)",
-    "info": "La voz se reconoce cerca de 22:52 (transcripción automática de hearthis.at); no es el inicio del track"
+    "info": "YouTube (audio, Content ID) lo reconoce de 22:42 a 25:59; la mezcla puede entrar antes",
+    "t": 1362000
    },
    {
     "artist": "Fideles ft. Alle",
@@ -31257,7 +31268,8 @@
     "title": "Fire, Fire",
     "fuente": "1001tracklists",
     "ider": "tocco_scuro (415.5k)",
-    "info": "La voz se reconoce cerca de 34:14 (transcripción automática de hearthis.at); no es el inicio del track"
+    "info": "YouTube (audio, Content ID) lo reconoce de 33:51 a 38:09; la mezcla puede entrar antes. Versión según YouTube: Luca Luper Remix",
+    "t": 2031000
    },
    {
     "artist": "Glowal",
@@ -31278,20 +31290,24 @@
     "title": "Notorious Thugs",
     "fuente": "1001tracklists",
     "ider": "tocco_scuro (415.5k)",
-    "info": "La voz se reconoce cerca de 46:49 (transcripción automática de hearthis.at); no es el inicio del track"
+    "info": "YouTube (audio, Content ID) lo reconoce de 46:47 a 49:08; la mezcla puede entrar antes. Versión según YouTube: Solomun Remix",
+    "t": 2807000
    },
    {
     "artist": "Adana Twins ft. Glowal",
     "title": "My Computer",
     "fuente": "1001tracklists",
     "ider": "tocco_scuro (415.5k)",
-    "info": "La voz se reconoce cerca de 50:24 (transcripción automática de hearthis.at); no es el inicio del track"
+    "info": "YouTube (audio, Content ID) lo reconoce de 49:56 a 56:34; la mezcla puede entrar antes",
+    "t": 2996000
    },
    {
     "artist": "Undercatt",
     "title": "Nostos",
     "fuente": "1001tracklists",
-    "ider": "tocco_scuro (415.5k)"
+    "ider": "tocco_scuro (415.5k)",
+    "t": 3401000,
+    "info": "YouTube (audio, Content ID) lo reconoce de 56:41 a 59:46; la mezcla puede entrar antes. Versión según YouTube: Extended Version"
    }
   ]
  }
