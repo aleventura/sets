@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <title>Sets · SoundCloud</title>
@@ -648,6 +648,27 @@
   .tm-star:active{transform:scale(.85)}
   .tm-star.on{color:var(--mark)}
 
+  /* 1.61: aprovechar toda la pantalla en cualquier iPhone.
+     La lista llega al borde inferior (la zona segura va una sola vez, dentro del scroll),
+     cabecera compacta y saltos de borde a borde que se achican en pantallas angostas. */
+  :root{--sab:env(safe-area-inset-bottom)}
+  /* Ícono instalado con black-translucent: ver syncViewportGap() */
+  html.vp-short{--sab:0px}
+  .pl-full{padding:env(safe-area-inset-top) 16px 0}
+  .pl-full-body{padding:0}
+  .pl-collapse{position:relative;min-height:0;padding:8px 60px 10px}
+  .pl-collapse::after{content:"";position:absolute;inset:-6px 0 -8px}
+  .pl-full-ver{right:0}
+  .pl-fixed{gap:10px}
+  .yt-tog{margin-top:0}
+  body:not(.yt-on) .yt-box,body.yt-on.yt-col .yt-box{margin-top:-10px}
+  .seek-rows{margin-top:-4px}
+  .seek-rows .seek-row{grid-template-columns:repeat(4,minmax(0,72px));justify-content:space-between;gap:10px}
+  .seek-rows .seek-row .seek{width:100%;height:auto;aspect-ratio:1/1}
+  .pl-scroll{padding-bottom:calc(16px + var(--sab))}
+  .pl-mini{padding-bottom:calc(9px + var(--sab))}
+  .list{padding-bottom:calc(var(--player-h) + 28px + var(--sab))}
+
   /* Accesibilidad: sin animaciones si el sistema pide reducir movimiento */
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -753,7 +774,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.60';
+const APP_VERSION = '1.61';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -2499,6 +2520,22 @@ document.getElementById('filters').addEventListener('click', e => {
 window.addEventListener('pagehide', flushSave);
 // (1.31) visibilitychange: ver bloque SYNC (flushSave + envío)
 window.addEventListener('resize', syncHeaderHeight);
+window.addEventListener('resize', syncViewportGap);
+syncViewportGap();
+
+// 1.61: iOS 26/27 deja a las apps instaladas con black-translucent una barra de estado más cortas que
+// la pantalla (WebKit 313800): la franja queda abajo, fuera de la página, y no se puede pintar.
+// El estilo se fija al agregar el ícono, así que se corrige volviendo a agregarlo (meta "black").
+// Mientras tanto, la página ya termina sobre el indicador de inicio y no necesita la zona segura inferior.
+function syncViewportGap(){
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)';
+  document.body.appendChild(probe);
+  const top = probe.offsetHeight; probe.remove();
+  const portrait = innerHeight > innerWidth;
+  const short = navigator.standalone === true && portrait && top > 0 && screen.height - innerHeight >= top - 2;
+  document.documentElement.classList.toggle('vp-short', short);
+}
 
 function syncHeaderHeight(){
   const h = document.querySelector('header');
