@@ -753,7 +753,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const APP_VERSION = '1.59';
+const APP_VERSION = '1.60';
 // Íconos SVG (se ven igual en Chrome y en iOS; los glifos unicode se renderizaban como emoji)
 const IC_PLAY  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -986,6 +986,7 @@ function passesFilter(s){
 // Para agregar otro: { url, title, artist, dur (ms), display_date } en la playlist que corresponda.
 // 1.59: también acepta sets de hearthis.at (url = página del set; agregar art = carátula). Suenan con haW.
 // ============================================================
+// 1.60: play (opcional) = enlace desde el que suena, si es distinto de url. url sigue siendo la clave de tracklist, marcas, tags y posición.
 const YT_EXTRA = {
   'https://soundcloud.com/alejandro_ventura/sets/dj-ame-solo': [
     { url: 'https://www.youtube.com/watch?v=UPujrUtPddI',
@@ -996,7 +997,8 @@ const YT_EXTRA = {
   [LOOSE_PL]: [
     { url: 'https://hearthis.at/toccoscuro/glowal-dj-mag-sessions-09-12-2026/',
       title: 'Glowal - DJ Mag Sessions (09-12-2026)',
-      artist: 'tocco_scuro', dur: 3594000, display_date: '2026-12-09',
+      play: 'https://www.youtube.com/watch?v=8xpZOfisiBQ', // 1.60: mismo audio
+      artist: 'tocco_scuro', dur: 3610000, display_date: '2026-12-09',
       art: 'https://img.hearthis.at/9/8/3/_/uploads/10649525/image_track/14801191/w200_h200_q70_ptrue_v2_m1796793407----cropped_1796793405389.jpg?m=1796793407' },
     { url: 'https://www.youtube.com/watch?v=5SH45zwthQE',
       title: 'SISTEK | Melodic Afrohouse @ SUNLAB',
@@ -1010,7 +1012,7 @@ function ytSets(plUrl){
   return (YT_EXTRA[plUrl] || []).map(s => ({
     url: s.url, title: withYear(s), year: setYear(s), artist: s.artist || '', dur: s.dur || 0,
     art: s.art || (isYT(s.url) ? 'https://i.ytimg.com/vi/' + ytId(s.url) + '/mqdefault.jpg' : null),
-    yt: isYT(s.url), ha: isHA(s.url)
+    play: s.play || '', yt: isYT(s.play || s.url), ha: isHA(s.play || s.url)
   }));
 }
 const ytW = (function(){
@@ -1378,10 +1380,10 @@ function playSet(i){
   showPlayerFor(i);
   highlightCards();
 
-  useEngineFor(s.url);
+  useEngineFor(s.play || s.url);
   if (!widget){ return; }
   // Cargar el set como track individual (sin auto-avance de playlist).
-  widget.load(s.url, {
+  widget.load(s.play || s.url, {
     auto_play: false, show_artwork:false, show_comments:false, visual:false,
     buying:false, sharing:false, download:false, show_playcount:false,
     show_user:false, hide_related:true, show_teaser:false,
